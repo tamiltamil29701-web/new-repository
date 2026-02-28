@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scene 2</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:"Georgia",serif;
+}
+
+body{
+  min-height:100vh;
+  overflow-x:hidden;
+  background: linear-gradient(135deg, #ffd6e8, #ffeaf4);
+  display:flex;
+  justify-content:center;
+  padding:40px 20px 100px;
+  position:relative;
+  opacity:0;
+  transition:opacity 0.8s ease, background 0.8s ease;
+  cursor:pointer;
+}
+
+/* Floating Hearts */
+.heart{
+  position:absolute;
+  bottom:-20px;
+  color:rgba(194,24,91,0.18);
+  pointer-events:none;
+  animation:floatUp linear infinite;
+}
+
+@keyframes floatUp{
+  0%{transform:translateY(0) rotate(0deg);opacity:0;}
+  15%{opacity:0.4;}
+  100%{transform:translateY(-120vh) rotate(360deg);opacity:0;}
+}
+
+.wrapper{
+  width:100%;
+  max-width:520px;
+  display:flex;
+  flex-direction:column;
+  gap:35px;
+  position:relative;
+  z-index:1;
+}
+
+/* Chat */
+.chat-container{
+  display:none;
+  flex-direction:column;
+  gap:15px;
+  padding:20px;
+  border-radius:22px;
+  background:rgba(255,255,255,0.25);
+  backdrop-filter:blur(12px);
+  box-shadow:0 15px 40px rgba(194,24,91,0.15);
+}
+
+.message{
+  display:flex;
+  align-items:flex-end;
+  gap:10px;
+  opacity:0;
+  transform:translateY(12px);
+  transition:opacity 0.4s ease, transform 0.4s ease;
+}
+
+.message.show{
+  opacity:1;
+  transform:translateY(0);
+}
+
+.dp{
+  width:36px;
+  height:36px;
+  border-radius:50%;
+  object-fit:cover;
+}
+
+.bubble{
+  padding:10px 14px;
+  border-radius:16px;
+  max-width:70%;
+  font-size:0.95rem;
+  color:#7b1b4a;
+  line-height:1.5;
+  white-space:pre-line;
+}
+
+.message:not(.right) .bubble{
+  background:rgba(255,255,255,0.65);
+}
+
+.message.right{
+  justify-content:flex-end;
+}
+
+.message.right .bubble{
+  background:rgba(255,230,240,0.75);
+}
+
+/* Monologue */
+.monologue{
+  opacity:0;
+  transform:translateY(15px);
+  transition:all 1.2s ease;
+  color:#7b1b4a;
+  font-size:1.05rem;
+  line-height:1.8;
+  white-space:pre-line;
+}
+
+.monologue.show{
+  opacity:1;
+  transform:translateY(0);
+}
+
+/* Tap Hint */
+.tap-hint{
+  position:fixed;
+  bottom:35px;
+  left:50%;
+  transform:translateX(-50%);
+  font-size:1.05rem;
+  color:#c2185b;
+  display:none;
+  opacity:0;
+  transition:opacity 0.8s ease;
+}
+
+.tap-hint.visible{
+  display:block;
+}
+
+.tap-hint.show{
+  opacity:1;
+}
+</style>
+</head>
+
+<body>
+
+<div class="wrapper">
+
+  <div class="chat-container" id="chat">
+    <div class="message" id="msg1">
+      <img src="gundu.png" class="dp">
+      <div class="bubble" id="text1"></div>
+    </div>
+
+    <div class="message right" id="msg2">
+      <div class="bubble" id="text2"></div>
+      <img src="sfd.png" class="dp">
+    </div>
+  </div>
+
+  <div class="monologue" id="mono">
+You say “nothing.”
+But I see it.
+
+You don’t have to handle everything alone.
+
+I’m not blind.
+
+I’ll still ask —
+just to remind you
+I’m here. 🤍
+  </div>
+
+</div>
+
+<div class="tap-hint" id="tapHint">Tap anywhere to continue →</div>
+
+<script>
+window.onload=function(){
+  document.body.style.opacity="1";
+};
+
+const hearts=["💗","💖","💕","💞"];
+
+for(let i=0;i<22;i++){
+  setTimeout(()=>{
+    let heart=document.createElement("div");
+    heart.className="heart";
+    heart.innerHTML=hearts[Math.floor(Math.random()*hearts.length)];
+    heart.style.left=Math.random()*100+"vw";
+    heart.style.fontSize=(8+Math.random()*6)+"px";
+    heart.style.animationDuration=(12+Math.random()*8)+"s";
+    heart.style.animationDelay=Math.random()*-20+"s";
+    document.body.appendChild(heart);
+  }, i*150);
+}
+
+function typeText(element,text,speed,callback){
+  let i=0;
+  element.innerHTML="";
+  function typing(){
+    if(i<text.length){
+      element.innerHTML+=text.charAt(i);
+      i++;
+      setTimeout(typing,speed);
+    }else if(callback){
+      callback();
+    }
+  }
+  typing();
+}
+
+let tapEnabled=false;
+
+setTimeout(()=>{
+  document.getElementById("chat").style.display="flex";
+  document.getElementById("msg1").classList.add("show");
+
+  typeText(
+    document.getElementById("text1"),
+    "ennachu na, oru mari irka; ethachuna sluu 🤍",
+    35,
+    ()=>{
+      setTimeout(()=>{
+        document.getElementById("msg2").classList.add("show");
+        typeText(
+          document.getElementById("text2"),
+          "Athella onnu illa maa… na nalla tan irken 🙂",
+          35,
+          ()=>{
+            setTimeout(()=>{
+              document.getElementById("mono").classList.add("show");
+
+              setTimeout(()=>{
+                const hint=document.getElementById("tapHint");
+                hint.classList.add("visible");
+                setTimeout(()=>hint.classList.add("show"),50);
+                tapEnabled=true;
+              },1800);
+
+            },900);
+          }
+        );
+      },900);
+    }
+  );
+
+},800);
+
+/* 🎬 Cinematic Transition to Scene 3 */
+document.body.addEventListener("click",function(){
+  if(!tapEnabled) return;
+
+  // Fade out content
+  document.body.style.opacity = "0";
+
+  // After fade, turn fully black
+  setTimeout(()=>{
+    document.body.style.background = "black";
+  },600);
+
+  // Pause before next scene
+  setTimeout(()=>{
+    window.location.href = "scene3.html";
+  },1200);
+});
+</script>
+
+</body>
+</html>

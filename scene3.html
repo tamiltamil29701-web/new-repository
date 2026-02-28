@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scene 3</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:"Georgia",serif;
+}
+
+body{
+  height:100vh;
+  background:#111;
+  color:white;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  overflow:hidden;
+  opacity:1;
+  transition:opacity 1s ease;
+  cursor:pointer;
+}
+
+/* Dramatic dark pulse after slam */
+.flash{
+  position:fixed;
+  inset:0;
+  background:white;
+  opacity:0;
+  pointer-events:none;
+}
+
+/* Wrapper */
+.wrapper{
+  text-align:center;
+  position:relative;
+}
+
+/* Title */
+.big-title{
+  font-size:2.4rem;
+  letter-spacing:3px;
+  opacity:0;
+  transform:scale(0.6);
+  transition:all 0.6s ease;
+}
+
+.big-title.show{
+  opacity:1;
+  transform:scale(1);
+}
+
+/* Case text */
+.case-text{
+  margin-top:25px;
+  font-size:1.2rem;
+  letter-spacing:4px;
+  opacity:0;
+  transition:opacity 0.6s ease;
+}
+
+.case-text.show{
+  opacity:1;
+}
+
+/* Stamp */
+.stamp{
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%) scale(7) rotate(-30deg);
+  font-size:4rem;
+  color:#b11226;
+  font-weight:bold;
+  opacity:0;
+  text-shadow:0 0 20px rgba(177,18,38,0.6);
+}
+
+@keyframes slam{
+  0%{
+    transform:translate(-50%,-50%) scale(7) rotate(-30deg);
+    opacity:0;
+  }
+  60%{
+    transform:translate(-50%,-50%) scale(0.7) rotate(-18deg);
+    opacity:1;
+  }
+  100%{
+    transform:translate(-50%,-50%) scale(1) rotate(-18deg);
+    opacity:1;
+  }
+}
+
+.stamp.show{
+  animation:slam 0.55s cubic-bezier(.1,1.2,.3,1) forwards;
+}
+
+/* Stronger shake */
+@keyframes shake{
+  0%{transform:translate(0);}
+  20%{transform:translate(-15px,10px);}
+  40%{transform:translate(15px,-10px);}
+  60%{transform:translate(-12px,-12px);}
+  80%{transform:translate(12px,8px);}
+  100%{transform:translate(0);}
+}
+
+.wrapper.shake{
+  animation:shake 0.6s;
+}
+
+/* Final line */
+.final-line{
+  margin-top:180px;
+  font-size:1.05rem;
+  opacity:0;
+  transition:opacity 1s ease;
+}
+
+.final-line.show{
+  opacity:1;
+}
+
+/* Tap hint */
+.tap-hint{
+  position:absolute;
+  bottom:30px;
+  left:50%;
+  transform:translateX(-50%);
+  font-size:0.85rem;
+  opacity:0;
+  transition:opacity 1s ease;
+}
+
+.tap-hint.show{
+  opacity:0.7;
+}
+</style>
+</head>
+
+<body onclick="goNext()">
+
+<div class="flash" id="flash"></div>
+
+<div class="wrapper" id="wrapper">
+
+  <div class="big-title" id="title">
+    ⚖️ EMOTIONAL SUPREME COURT ⚖️
+  </div>
+
+  <div class="case-text" id="case">
+    CASE #001 — THE FORGOTTEN NICKNAME
+  </div>
+
+  <div class="stamp" id="stamp">
+    GUILTY
+  </div>
+
+  <div class="final-line" id="finalLine">
+    Hearing will continue in person.
+  </div>
+
+</div>
+
+<div class="tap-hint" id="tapHint">
+  Tap to continue
+</div>
+
+<script>
+
+let readyToContinue = false;
+
+window.onload = function(){
+
+  const title = document.getElementById("title");
+  const caseText = document.getElementById("case");
+  const stamp = document.getElementById("stamp");
+  const wrapper = document.getElementById("wrapper");
+  const finalLine = document.getElementById("finalLine");
+  const tapHint = document.getElementById("tapHint");
+  const flash = document.getElementById("flash");
+
+  setTimeout(()=>{
+    title.classList.add("show");
+  },600);
+
+  setTimeout(()=>{
+    caseText.classList.add("show");
+  },1400);
+
+  setTimeout(()=>{
+    stamp.classList.add("show");
+    wrapper.classList.add("shake");
+
+    /* Flash effect */
+    flash.style.opacity = "0.8";
+    setTimeout(()=>{
+      flash.style.opacity = "0";
+    },120);
+
+  },2500);
+
+  setTimeout(()=>{
+    finalLine.classList.add("show");
+  },3800);
+
+  setTimeout(()=>{
+    tapHint.classList.add("show");
+    readyToContinue = true;
+  },4600);
+
+};
+
+function goNext(){
+  if(!readyToContinue) return;
+
+  document.body.style.opacity = "0";
+
+  setTimeout(()=>{
+    window.location.href = "scene4.html";
+  },1000);
+}
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Photo Agreement</title>
+
+<style>
+body{
+  margin:0;
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font-family:Georgia, serif;
+  background:linear-gradient(135deg,#ffd6e8,#ffeaf4);
+  overflow:hidden;
+}
+
+/* CARD */
+
+.card{
+  width:320px;
+  background:white;
+  padding:30px;
+  border-radius:18px;
+  box-shadow:0 20px 50px rgba(0,0,0,0.15);
+  transition:1s ease;
+  text-align:center;
+  position:relative;
+  z-index:3;
+}
+
+.card.hide{
+  opacity:0;
+  transform:scale(0.95);
+}
+
+.title{
+  font-weight:900;
+  margin-bottom:20px;
+  letter-spacing:1px;
+  color:#b71c1c;
+}
+
+.item{
+  display:flex;
+  align-items:center;
+  margin:15px 0;
+  cursor:pointer;
+}
+
+.item input{
+  margin-right:10px;
+  width:18px;
+  height:18px;
+  cursor:pointer;
+  accent-color:#b71c1c;
+}
+
+.item span{
+  transition:0.4s ease;
+}
+
+.item input:checked + span{
+  opacity:0.35;
+}
+
+/* APPROVED STAMP */
+
+.approved{
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%) rotate(-15deg) scale(3);
+  font-size:2.8rem;
+  font-weight:900;
+  color:#c62828;
+  opacity:0;
+  letter-spacing:3px;
+  pointer-events:none;
+}
+
+.approved.show{
+  animation:stampImpact 0.6s ease forwards;
+}
+
+@keyframes stampImpact{
+  0%{ opacity:0; transform:translate(-50%,-50%) rotate(-15deg) scale(3);}
+  60%{ opacity:1; transform:translate(-50%,-50%) rotate(-15deg) scale(0.9);}
+  100%{ opacity:1; transform:translate(-50%,-50%) rotate(-15deg) scale(1);}
+}
+
+/* CONFIRMATION LINE */
+
+.confirm{
+  margin-top:22px;
+  font-size:1rem;
+  color:#5c3a2e;
+  opacity:0;
+  letter-spacing:0.5px;
+  transform:translateY(6px);
+  transition:0.8s ease;
+}
+
+.confirm.show{
+  opacity:1;
+  transform:translateY(0);
+}
+
+/* FINAL SCREEN */
+
+.final{
+  position:fixed;
+  inset:0;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  padding:40px;
+  opacity:0;
+  pointer-events:none;
+  transform:scale(1.03);
+  transition:2s ease;
+
+  background:linear-gradient(
+    135deg,
+    #fff6ef,
+    #ffe6d3,
+    #ffd1b0
+  );
+
+  overflow:hidden;
+}
+
+.final.show{
+  opacity:1;
+  transform:scale(1);
+}
+
+/* FINAL TEXT */
+
+.line{
+  position:relative;
+  z-index:5;
+  font-size:1.6rem;
+  color:#5c3a2e;
+  opacity:0;
+  transform:translateY(10px);
+  transition:2s ease;
+  line-height:1.6;
+}
+
+.line.show{
+  opacity:1;
+  transform:translateY(0);
+}
+
+/* DREAMY PARTICLES */
+
+.particle{
+  position:absolute;
+  width:20px;
+  height:20px;
+  border-radius:50%;
+  background:radial-gradient(circle,
+    rgba(255,255,220,0.95) 0%,
+    rgba(255,230,170,0.8) 40%,
+    rgba(255,200,150,0.4) 70%,
+    transparent 80%);
+  box-shadow:0 0 25px rgba(255,220,160,0.8);
+  opacity:0;
+  animation:floatDream linear infinite;
+  z-index:2;
+}
+
+@keyframes floatDream{
+  0%{
+    transform:translateY(0) translateX(0);
+    opacity:0;
+  }
+  20%{ opacity:0.9; }
+  50%{
+    transform:translateY(-50vh) translateX(30px);
+    opacity:0.7;
+  }
+  100%{
+    transform:translateY(-100vh) translateX(-30px);
+    opacity:0;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="card" id="card">
+  <div class="title">PHOTO AGREEMENT</div>
+
+  <label class="item">
+    <input type="checkbox" class="check">
+    <span>Stand next to me.</span>
+  </label>
+
+  <label class="item">
+    <input type="checkbox" class="check">
+    <span>Smile properly.</span>
+  </label>
+
+  <label class="item">
+    <input type="checkbox" class="check">
+    <span>No disappearing behind jokes.</span>
+  </label>
+
+  <div class="approved" id="approved">APPROVED</div>
+  <div class="confirm" id="confirm">
+    Contract sealed. Camera loading…
+  </div>
+</div>
+
+<div class="final" id="final">
+  <div>
+    <div class="line" id="line1">
+      You didn’t sign up for this…
+      <br><br>
+      …but somehow, we’re still avoiding that photo.
+      <br><br>
+      So yeah.
+      <br>
+      We’re taking it.
+    </div>
+  </div>
+</div>
+
+<script>
+const boxes = document.querySelectorAll(".check");
+let triggered = false;
+
+boxes.forEach(box=>{
+  box.addEventListener("change", function(){
+
+    const allChecked = [...boxes].every(b=>b.checked);
+
+    if(allChecked && !triggered){
+      triggered = true;
+
+      document.getElementById("approved").classList.add("show");
+
+      setTimeout(()=>{
+        document.getElementById("confirm").classList.add("show");
+      },700);
+
+      setTimeout(()=>{
+        document.getElementById("card").classList.add("hide");
+      },2200);
+
+      setTimeout(()=>{
+        document.getElementById("final").classList.add("show");
+        createParticles();
+      },3200);
+
+      setTimeout(()=>{
+        document.getElementById("line1").classList.add("show");
+      },3800);
+    }
+  });
+});
+
+function createParticles(){
+  const final = document.getElementById("final");
+
+  for(let i=0;i<25;i++){
+    const particle = document.createElement("div");
+    particle.classList.add("particle");
+
+    particle.style.left = Math.random()*100 + "vw";
+    particle.style.bottom = "-20px";
+    particle.style.animationDuration = (10 + Math.random()*8) + "s";
+    particle.style.animationDelay = Math.random()*6 + "s";
+
+    final.appendChild(particle);
+  }
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🔒 Classified Access</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:"Georgia",serif;
+}
+
+body{
+  height:100vh;
+  overflow:hidden;
+  background: linear-gradient(135deg,#ffd6e8,#ffeaf4);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  position:relative;
+}
+
+/* PASSWORD BOX */
+.box{
+  background:rgba(255,255,255,0.6);
+  padding:40px;
+  border-radius:20px;
+  text-align:center;
+  box-shadow:0 10px 30px rgba(0,0,0,0.15);
+  width:320px;
+  z-index:5;
+  transition:opacity 0.6s ease, transform 0.6s ease;
+}
+
+.box.fade-out{
+  opacity:0;
+  transform:scale(0.9);
+  pointer-events:none;
+}
+
+.shake{
+  animation:shake 0.4s;
+}
+
+@keyframes shake{
+  0%{transform:translateX(0);}
+  25%{transform:translateX(-5px);}
+  50%{transform:translateX(5px);}
+  75%{transform:translateX(-5px);}
+  100%{transform:translateX(0);}
+}
+
+h2{
+  color:#c2185b;
+  margin-bottom:20px;
+}
+
+input{
+  padding:10px;
+  border-radius:20px;
+  border:1px solid #c2185b;
+  outline:none;
+  text-align:center;
+  margin-bottom:15px;
+  width:80%;
+}
+
+button{
+  padding:10px 25px;
+  border:none;
+  border-radius:20px;
+  background:#c2185b;
+  color:white;
+  cursor:pointer;
+}
+
+#message{
+  margin-top:12px;
+  color:#c2185b;
+  min-height:20px;
+}
+
+/* ACCESS GRANTED */
+.access-screen{
+  position:fixed;
+  inset:0;
+  background: linear-gradient(135deg,#ffd6e8,#ffeaf4);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  color:#c2185b;
+  font-size:3.2rem;
+  letter-spacing:4px;
+  font-weight:bold;
+  opacity:0;
+  transform:scale(0.9);
+  transition:opacity 0.8s ease, transform 0.8s ease;
+  z-index:10;
+  pointer-events:none;
+  text-shadow:0 0 25px rgba(194,24,91,0.4);
+}
+
+.access-screen.show{
+  opacity:1;
+  transform:scale(1);
+  animation:pulseGlow 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes pulseGlow{
+  from{text-shadow:0 0 15px rgba(194,24,91,0.4);}
+  to{text-shadow:0 0 35px rgba(194,24,91,0.8);}
+}
+
+/* TITLE SCREEN */
+.title-screen{
+  position:fixed;
+  inset:0;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  cursor:pointer;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity 1s ease;
+  z-index:3;
+}
+
+.title-screen.show{
+  opacity:1;
+  pointer-events:auto;
+}
+
+/* Floating hearts */
+.heart{
+  position:absolute;
+  bottom:-20px;
+  color:rgba(194,24,91,0.35);
+  pointer-events:none;
+  animation:floatUp linear infinite;
+}
+
+@keyframes floatUp{
+  0%{transform:translateY(0) rotate(0deg);opacity:0;}
+  10%{opacity:0.5;}
+  100%{transform:translateY(-120vh) rotate(360deg);opacity:0;}
+}
+
+.title-container{
+  transform:scale(0.92);
+  animation:fadeZoom 3s ease forwards;
+}
+
+@keyframes fadeZoom{
+  to{ transform:scale(1); }
+}
+
+h1{
+  font-size:3.1rem;
+  font-style:italic;
+  color:#c2185b;
+  margin-bottom:18px;
+}
+
+h3{
+  font-size:1.6rem;
+  font-style:italic;
+  font-weight:normal;
+  color:#ad1457;
+}
+
+.start-text{
+  margin-top:35px;
+  font-size:0.95rem;
+  color:#880e4f;
+  opacity:0.7;
+  animation:blink 2s infinite;
+}
+
+@keyframes blink{
+  50%{ opacity:0.3; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="box" id="passwordBox">
+  <h2>🔒 Classified Access</h2>
+  <input type="password" id="pass" placeholder="Enter secret code">
+  <br>
+  <button onclick="checkPass()">Unlock</button>
+  <div id="message"></div>
+</div>
+
+<div class="access-screen" id="accessScreen">
+  ACCESS GRANTED
+</div>
+
+<div class="title-screen" id="titleScreen" onclick="goNext()">
+  <div class="title-container">
+    <h1>💖 For the one who never asks</h1>
+    <h3>I have something for you… ✨</h3>
+    <div class="start-text">Tap anywhere to begin</div>
+  </div>
+</div>
+
+<script>
+const roastMessages=[
+  "If guessing was a sport, you’d be… participating.",
+  "You thought that would work?",
+  "Error: Brain not found.",
+  "That guess offended the system.",
+  "The password is hiding from you.",
+  "Processing… disappointment detected.",
+  "Security level: amused."
+];
+
+document.getElementById("pass").addEventListener("keydown", function(e){
+  if(e.key==="Enter") checkPass();
+});
+
+function checkPass(){
+  const password=document.getElementById("pass").value.trim().toLowerCase();
+  const message=document.getElementById("message");
+  const box=document.getElementById("passwordBox");
+
+  if(password==="comedian"){
+    showAccess();
+  }else{
+    message.innerText=roastMessages[Math.floor(Math.random()*roastMessages.length)];
+    box.classList.add("shake");
+    setTimeout(()=>box.classList.remove("shake"),400);
+  }
+}
+
+function showAccess(){
+  const box=document.getElementById("passwordBox");
+  box.classList.add("fade-out");
+
+  setTimeout(()=>{
+    const access=document.getElementById("accessScreen");
+    access.classList.add("show");
+
+    setTimeout(()=>{
+      access.classList.remove("show");
+      showTitle();
+    },1800);
+  },600);
+}
+
+function showTitle(){
+  const title=document.getElementById("titleScreen");
+  title.classList.add("show");
+
+  const hearts=["💗","💖","💕","💞"];
+  const heartCount=22;
+
+  for(let i=0;i<heartCount;i++){
+    setTimeout(()=>{
+      let heart=document.createElement("div");
+      heart.className="heart";
+      heart.innerHTML=hearts[Math.floor(Math.random()*hearts.length)];
+      heart.style.left=Math.random()*100+"vw";
+      heart.style.fontSize=(10+Math.random()*10)+"px";
+      heart.style.animationDuration=(12+Math.random()*8)+"s";
+      heart.style.animationDelay=Math.random()*-20+"s";
+      document.body.appendChild(heart);
+    }, i*120);
+  }
+}
+
+function goNext(){
+  window.location.href="./scene1.html";
+}
+</script>
+
+</body>
+</html>

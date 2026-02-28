@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scene 1</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:"Georgia",serif;
+}
+
+body{
+  height:100vh;
+  overflow:hidden;
+  background: linear-gradient(135deg, #ffd6e8, #ffeaf4);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  position:relative;
+  cursor:pointer;
+  transition:opacity 0.8s ease, transform 0.8s ease;
+}
+
+/* Floating Hearts */
+.heart{
+  position:absolute;
+  bottom:-20px;
+  color:rgba(194,24,91,0.18);
+  pointer-events:none;
+  animation:floatUp linear infinite;
+}
+
+@keyframes floatUp{
+  0%{transform:translateY(0) rotate(0deg);opacity:0;}
+  15%{opacity:0.4;}
+  100%{transform:translateY(-120vh) rotate(360deg);opacity:0;}
+}
+
+/* Surprise Envelope */
+.surprise{
+  position:absolute;
+  font-size:55px;
+  color:#c2185b;
+  animation:glowPulse 2s ease-in-out infinite;
+}
+
+@keyframes glowPulse{
+  0%{transform:scale(1);}
+  50%{transform:scale(1.12);}
+  100%{transform:scale(1);}
+}
+
+.surprise.fade-out{
+  animation:dissolve 1s forwards;
+}
+
+@keyframes dissolve{
+  to{
+    opacity:0;
+    transform:scale(1.4);
+    filter:blur(6px);
+  }
+}
+
+/* Glass Box */
+.scene{
+  width:85%;
+  max-width:520px;
+  padding:35px 30px;
+  border-radius:25px;
+  background:rgba(255,255,255,0.25);
+  backdrop-filter:blur(12px);
+  box-shadow:0 15px 40px rgba(194,24,91,0.15);
+  position:relative;
+  top:-4vh;
+  opacity:0;
+  transition:opacity 1s ease;
+}
+
+.title{
+  font-size:clamp(2rem,5vw,2.6rem);
+  font-weight:bold;
+  color:#c2185b;
+  margin-bottom:25px;
+  text-shadow:0 0 15px rgba(194,24,91,0.3);
+}
+
+.line{
+  opacity:0;
+  transform:translateY(15px);
+  transition:all 0.8s ease;
+  font-size:clamp(1rem,2.5vw,1.15rem);
+  color:#7b1b4a;
+  margin:14px 0;
+  line-height:1.8;
+}
+
+.line.show{
+  opacity:1;
+  transform:translateY(0);
+}
+
+.bold{font-weight:bold;}
+
+.glow{
+  font-weight:bold;
+  color:#c2185b;
+  text-shadow:0 0 18px rgba(194,24,91,0.45);
+}
+
+/* Tap Hint */
+.tap-hint{
+  margin-top:30px;
+  font-size:1rem;
+  color:#c2185b;
+  display:none;
+  opacity:0;
+  transition:opacity 1s ease;
+}
+
+.tap-hint.visible{
+  display:block;
+}
+
+.tap-hint.show{
+  opacity:1;
+}
+</style>
+</head>
+
+<body>
+
+<div class="surprise" id="surprise">💌</div>
+
+<div class="scene" id="scene">
+
+<div class="title">Breaking News 💌</div>
+
+<div class="line">Hey Anna… brace yourself, it’s me 😏</div>
+<div class="line">Before you complain — yes, I’m being nice. Don’t faint 😜</div>
+<div class="line">I know. Shocking. The impossible has happened 💥</div>
+<div class="line">I could be selfish… but nah — not today 😎</div>
+<div class="line">You roast me daily like I’m your <span class="bold">unpaid comedian 🎭</span></div>
+<div class="line">…and yet somehow I survive.</div>
+<div class="line glow">Miracles do exist ✨</div>
+<div class="line">Suspicious, right?</div>
+<div class="line glow">Try not to panic.</div>
+
+<div class="tap-hint" id="tapHint">Tap to continue →</div>
+
+</div>
+
+<script>
+const hearts=["💗","💖","💕","💞"];
+
+/* Staggered floating hearts */
+for(let i=0;i<22;i++){
+  setTimeout(()=>{
+    let heart=document.createElement("div");
+    heart.className="heart";
+    heart.innerHTML=hearts[Math.floor(Math.random()*hearts.length)];
+    heart.style.left=Math.random()*100+"vw";
+    heart.style.fontSize=(8+Math.random()*6)+"px";
+    heart.style.animationDuration=(12+Math.random()*8)+"s";
+    heart.style.animationDelay=Math.random()*-20+"s";
+    document.body.appendChild(heart);
+  }, i*150);
+}
+
+/* Envelope dissolve */
+setTimeout(()=>{
+  document.getElementById("surprise").classList.add("fade-out");
+},2500);
+
+setTimeout(()=>{
+  document.getElementById("surprise").remove();
+  document.getElementById("scene").style.opacity="1";
+  revealText();
+},3500);
+
+function revealText(){
+  const lines=document.querySelectorAll(".line");
+  let delay=0;
+
+  lines.forEach((line,index)=>{
+    setTimeout(()=>{
+      line.classList.add("show");
+
+      if(index===lines.length-1){
+        setTimeout(()=>{
+          const hint=document.getElementById("tapHint");
+          hint.classList.add("visible");
+          setTimeout(()=>hint.classList.add("show"),50);
+          tapEnabled=true;
+        },1500);
+      }
+
+    },delay);
+
+    delay+= (line.classList.contains("glow") ? 900 : 750);
+  });
+}
+
+let tapEnabled=false;
+
+document.body.addEventListener("click",function(){
+  if(!tapEnabled) return;
+
+  document.body.style.opacity="0";
+  document.body.style.transform="scale(0.96)";
+
+  setTimeout(()=>{
+    window.location.href="scene2.html";
+  },800);
+});
+</script>
+
+</body>
+</html>
